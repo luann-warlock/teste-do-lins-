@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galeria de Filmes</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Times New Roman', Times, serif;
+    }
+
+    body {
+      background-color: #000000; 
+      color: white;          
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      background-color: red;
+      color: white;
+      padding: 20px;
+      margin: 0 20px 30px 20px;
+      border-radius: 10px;
+    }
+
+    form {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: red;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .item {
+      background-color: rgba(248, 183, 183, 0.699);
+      border: 2px solid #ff2d2d;
+      border-radius: 10px;
+      width: 250px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(255, 249, 249, 0.8); /* Corrigido */
+      transition: transform 0.2s;
+      display: inline-block;
+    }
+
+    .item:hover {
+      transform: scale(1.03);
+    }
+
+    .item img {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .item h2 {
+      font-size: 16px;
+      color: #333;
+      border: 2px solid black; /* Borda ao redor do nome do filme */
+      padding: 5px 10px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Galeria de Filmes</h1>
+
+  <form id="form">
+    <input type="text" id="busca" placeholder="Digite o nome do filme" />
+    <button type="submit">Buscar</button>
+  </form>
+
+  <div class="lista" id="lista">
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const input = document.getElementById('busca');
+    const lista = document.getElementById('lista');
+
+    const API_KEY = '4c4b314f';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titulo = input.value.trim();
+
+      if (!titulo) return;
+
+      lista.innerHTML = '';
+
+      try {
+        const resposta = await fetch(`https://www.omdbapi.com/?s=${titulo}&apikey=${API_KEY}`);
+        const dados = await resposta.json();
+
+        if (dados.Response === 'True') {
+          dados.Search.forEach(filme => {
+            const item = document.createElement('div');
+            item.classList.add('item');
+
+            const imagem = document.createElement('img');
+            imagem.src = filme.Poster !== 'N/A' ? filme.Poster : 'https://via.placeholder.com/250x370?text=Sem+Imagem';
+
+            const tituloFilme = document.createElement('h2');
+            tituloFilme.textContent = filme.Title;
+
+            item.appendChild(imagem);
+            item.appendChild(tituloFilme);
+
+            lista.appendChild(item);
+          });
+        } else {
+          lista.innerHTML = `<p style="text-align:center; color:red;">Esse filme não existe amigão.</p>`;
+        }
+      } catch (erro) {
+        console.error('Erro ao buscar filmes:', erro);
+        lista.innerHTML = `<p style="text-align:center; color:red;">Erro ao buscar filmes.</p>`;
+      }
+    });
+  </script>
+
+</body>
+</html>
